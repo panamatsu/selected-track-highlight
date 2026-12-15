@@ -7,6 +7,7 @@
     "version": "0.1.0",
     "author": "panamatsu",
     "description": "Lightens the background of the selected tracks along the Arranger",
+    "homepage": "https://github.com/panamatsu/selected-track-highlight",
     "documentation": "readme"
   },
   "built_against": {
