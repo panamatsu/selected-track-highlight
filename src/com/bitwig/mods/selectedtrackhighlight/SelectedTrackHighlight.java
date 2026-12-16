@@ -1,9 +1,11 @@
 package com.bitwig.mods.selectedtrackhighlight;
 
-import bitwig.obf.aZA; // updates the track headers when the selected tracks change
+import bitwig.obf.beB; // a listener to a list's changes
+import bitwig.obf.foz; // a listener to a value
 import bitwig.obf.iok; // a colour
-import bitwig.obf.pPb;
+import bitwig.obf.pPb; // a list that tells its listeners of changes
 import bitwig.obf.uaK; // the selected tracks
+import bitwig.obf.zRo; // a selection: the list its listeners are added to
 import bml.api.Arg;
 import bml.api.At;
 import bml.api.Hook;
@@ -22,7 +24,8 @@ import java.util.WeakHashMap;
 
 /**
  * Bitwig repaints a lane when the Arranger's selection (clips) changes, but not when that of the
- * tracks does: the headers alone follow it. So the lanes painted are noted, to repaint them too.
+ * tracks does: the headers alone follow it. So the lanes painted are noted, and repainted whenever
+ * the track selection tells its listeners of a change.
  */
 public final class SelectedTrackHighlight {
     /** How much white is laid over the background. */
@@ -47,15 +50,52 @@ public final class SelectedTrackHighlight {
         }
     }
 
-    @Hook(id = "track-selected", target = aZA.class, method = "cfM(LpPb;Lcom/bitwig/ramona/core/OLR;I)V", at = At.ENTRY)
-    public static void trackSelected(@Arg(0) pPb list, @Arg(1) OLR item, @Arg(2) int index) {
-        repaintLanes();
+    /**
+     * Listens to the track selection itself, not to one of its viewers (the track headers' listener was
+     * hooked before, and missed changes it was not told of). The selection is a list of its own: any
+     * change to it, from the Arranger, the Mixer, keys or a controller, goes through these listeners.
+     * Its cursor track, the one used when nothing is selected, is told apart by a value listener.
+     */
+    private static void watch(uaK tracks) {
+        if (!(tracks instanceof zRo) || !WATCHED.add(tracks)) {
+            return;
+        }
+        ((zRo) tracks).cfM(LIST_LISTENER);
+        tracks.cfM(CURSOR_LISTENER);
     }
 
-    @Hook(id = "track-deselected", target = aZA.class, method = "MRY(LpPb;Lcom/bitwig/ramona/core/OLR;I)V", at = At.ENTRY)
-    public static void trackDeselected(@Arg(0) pPb list, @Arg(1) OLR item, @Arg(2) int index) {
-        repaintLanes();
-    }
+    private static final Set<uaK> WATCHED = Collections.newSetFromMap(new WeakHashMap<>());
+
+    private static final foz CURSOR_LISTENER = event -> repaintLanes();
+
+    private static final beB LIST_LISTENER = new beB() {
+        @Override
+        public void addedAsListenerTo(pPb list) {
+        }
+
+        @Override
+        public void aboutToRemoveAsListenerFrom(pPb list) {
+        }
+
+        @Override
+        public void insertedItems(pPb list, int from, int count) {
+            repaintLanes();
+        }
+
+        @Override
+        public void aboutToRemoveItems(pPb list, int from, int count) {
+            repaintLanes();
+        }
+
+        @Override
+        public void aboutToChangeItems(pPb list, int from, int count) {
+        }
+
+        @Override
+        public void changedItems(pPb list, int from, int count) {
+            repaintLanes();
+        }
+    };
 
     /** Only marks them: they are painted later, with the selection already changed. */
     private static void repaintLanes() {
@@ -71,6 +111,7 @@ public final class SelectedTrackHighlight {
             return false;
         }
         final uaK tracks = lane.lr_().Z1C().wGc();
+        watch(tracks);
         return tracks.FzB().isEmpty() ? lane.mB_().RDJ().LIK() == track : tracks.TtY((OLR) track);
     }
 }
