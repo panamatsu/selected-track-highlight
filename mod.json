@@ -4,7 +4,7 @@
     "id": "selected-track-highlight",
     "name": "Arranger: Selected Track Highlight",
     "area": "Arranger",
-    "version": "0.1.1",
+    "version": "0.1.2",
     "author": "panamatsu",
     "description": "Lightens the background of the selected tracks along the Arranger",
     "homepage": "https://github.com/panamatsu/selected-track-highlight",

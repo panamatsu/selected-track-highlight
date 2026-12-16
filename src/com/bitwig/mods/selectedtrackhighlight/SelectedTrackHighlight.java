@@ -14,6 +14,7 @@ import com.bitwig.base.geom.DlD; // a rectangle of longs
 import com.bitwig.flt.document.core.iface.WSA; // a track
 import com.bitwig.flt.widget.core.timeline.THB; // a track's lane in the Arranger
 import com.bitwig.flt.widget.core.timeline.wUk; // the base of timeline widgets
+import com.bitwig.flt.widget.core.timeline.zLs; // a group track's lane in the Arranger
 import com.bitwig.graphics.SYo; // the canvas
 import com.bitwig.ramona.core.OLR; // a document object
 
@@ -104,9 +105,12 @@ public final class SelectedTrackHighlight {
         }
     }
 
-    /** As its header shows it; with no track selected, the one last worked on, such as a selected clip's. */
+    /**
+     * As its header shows it; a group's lane belongs to the group's inner master track, so the group track
+     * itself is the one looked up. With no track selected, the one last worked on, such as a selected clip's.
+     */
     private static boolean isSelected(THB lane) {
-        final WSA track = lane.som();
+        final WSA track = lane instanceof zLs && ((zLs) lane).mas() != null ? ((zLs) lane).mas() : lane.som();
         if (track == null) {
             return false;
         }
